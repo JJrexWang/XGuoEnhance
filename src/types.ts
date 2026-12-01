@@ -1,0 +1,224 @@
+export type Author = { id: number; name: string; avatar?: string; followers?: number };
+
+export type VideoCard = {
+  id: number;
+  title: string;
+  cover: string;
+  description?: string;
+  tags: string[];
+  score: number;
+  episode_count: number;
+  total_episodes: number;
+  duration?: string;
+  hot: number;
+  like_count: number;
+  collect_count: number;
+  comment_count: number;
+  is_finished: boolean;
+  is_original: number;
+  created_at?: string;
+  last_ep_at?: number;
+  new_at?: number;
+  author?: Author;
+};
+
+/** 收藏列表渲染所需的最小卡片信息（网站收藏接口归一化后的形状） */
+export type FavCard = { id: number; title: string; cover: string };
+
+export type Pagination = { page: number; pages: number; size: number; total: number };
+export type Paged<T> = { items: T[]; pagination: Pagination };
+
+/** 专题（官网专题推荐）：列表项与详情页头共用 */
+export type TopicItem = {
+  id: number;
+  title: string;
+  slug: string;
+  cover: string;
+  intro?: string;
+  video_count: number;
+};
+
+/** 官网首页策展（/api/home）：精选推荐 / 最近上新 / 专题推荐。
+ *  featured/latest 的条目字段比 VideoCard 少（无 episode_count 等），前端用时补默认值。 */
+export type HomeData = {
+  featured: VideoCard[];
+  latest: VideoCard[];
+  topic_rec: TopicItem[];
+};
+
+export type Episode = { ep_num: number; title: string; duration: number; status: number };
+
+export type Detail = {
+  id: number;
+  title: string;
+  description: string;
+  cover: string;
+  tags: string[];
+  tag_links?: { name: string; url: string }[];
+  score: number;
+  episode_count: number;
+  total_episodes: number;
+  episodes: Episode[];
+  counts: { collect: number; comment: number; hot: number; like: number };
+  author: Author & { is_following?: boolean; following?: number; like_count?: number };
+  interaction?: { collected: boolean; liked: boolean; liked_ep?: number };
+  video_url?: string;
+  video_url_hevc?: string;
+  is_finished: boolean;
+  is_original: number;
+  video_type?: number;
+  duration?: number;
+  created_at?: string;
+};
+
+export type PlayInfo = {
+  id: number;
+  ep_num: number;
+  duration: number;
+  title: string;
+  video_url: string;
+  video_url_hevc?: string;
+};
+
+export type RankItem = {
+  rank: number;
+  video_id: number;
+  title: string;
+  cover: string;
+  tags: string[];
+  score: number;
+  cate_name: string;
+  episode_count: number;
+  is_finished: boolean;
+  metric_label: string;
+  metric_value: number;
+  metrics: { collect: number; comment: number; like: number; play: number };
+};
+
+export type Comment = {
+  id: number;
+  user_id: number;
+  nickname: string;
+  avatar: string;
+  avatar_color: string;
+  text: string;
+  time: string;
+  created_at?: string;
+  like_count: number;
+  liked: boolean;
+  reply_count: number;
+  reply_id: number;
+  reply_list?: Comment[];
+  is_pinned?: boolean;
+  ip_region?: string;
+};
+
+export type CommentPage = {
+  ep: number;
+  revision?: string;
+  reset?: boolean;
+  items: Comment[];
+  pagination: Pagination;
+};
+
+export type Post = {
+  id: number;
+  title: string;
+  desc?: string;
+  content?: string;
+  cover: string;
+  tags: string[];
+  hot: number;
+  video_url?: string;
+  video_id?: number;
+  author?: { id: number; name: string; avatar?: string; is_following?: boolean };
+  counts?: { like: number; comment: number; collect: number; share?: number; hot?: number };
+  created_at?: string;
+  publish_time?: string;
+};
+
+/** 下载任务（Rust 侧 downloads.json 的一条，与 src-tauri/src/download.rs 的 DlTask 对齐） */
+export type DlTask = {
+  id: string;
+  video_id: number;
+  ep: number;
+  title: string;
+  ep_title: string;
+  total_episodes: number;
+  duration: number;
+  cover: string;
+  status: "queued" | "downloading" | "paused" | "done" | "failed" | "canceled";
+  file_name?: string | null;
+  rel_path?: string | null;
+  format?: string | null;
+  size: number;
+  segs_done: number;
+  segs_total: number;
+  bytes_done: number;
+  error?: string | null;
+  created_at: number;
+  finished_at: number;
+};
+
+export type DlStats = {
+  total: number; done: number; active: number; failed: number; bytes: number; root: string;
+};
+
+export type User = {
+  id: number;
+  username: string;
+  nickname: string;
+  avatar: string;
+  avatar_color: string;
+  sign?: string;
+  desc?: string;
+  user_type?: string;
+  counts?: Record<string, number>;
+  interactions?: {
+    like_video_ids: number[];
+    favorite_video_ids: number[];
+    follow_user_ids: number[];
+    like_video_episodes: { video_id: number; ep: number }[];
+  };
+};
+
+/* ── 多源（X果Enhance）：与 Rust sources 层的 Src* 结构对齐 ── */
+
+export type SrcMeta = {
+  id: string;
+  name: string;
+  adult: boolean;
+  has_search: boolean;
+  has_categories: boolean;
+};
+
+export type SrcCategory = { id: string; name: string };
+
+export type SrcCard = {
+  source_id: string;
+  title: string;
+  cover: string;
+  episodes: number;
+  status: string; // "finished" | "ongoing" | ""
+  category_name: string;
+  tags: string[];
+  score: string;
+  views: string;
+  vip?: boolean | null;
+};
+
+export type SrcPage = { items: SrcCard[]; has_more: boolean };
+
+export type SrcEpisode = { key: string; ep: number; title: string; vip: boolean };
+
+export type SrcDetail = { card: SrcCard; desc: string; episodes: SrcEpisode[] };
+
+export type SrcMedia = {
+  url: string;
+  referer: string;
+  user_agent: string;
+  cookie: string;
+  hls_key?: string | null;
+  expires_ms: number;
+  play_url: string;
+};
