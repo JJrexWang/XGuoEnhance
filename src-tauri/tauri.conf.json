@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "XGuoEnhance",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "identifier": "com.xguo.enhance",
   "build": {
     "beforeDevCommand": "pnpm dev",
